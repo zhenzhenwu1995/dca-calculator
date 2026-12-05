@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#e7e0d4">
+  <meta name="description" content="长期定投估算。按你假设的收益率计算累计投入和期末价值，不是投资建议。">
+  <title>定投计算器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a6842'/%3E%3Cpath d='M6 22l6-5 5 3 9-10' fill='none' stroke='%23fbf7f1' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#results" data-i18n="skip">跳到结果</a>
+  <div class="page">
+    <header class="mast">
+      <div class="mast-row">
+        <h1 data-i18n="title">定投计算器</h1>
+        <div class="lang" role="group" aria-label="语言">
+          <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" data-lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+      <p class="lede" data-i18n="lede">把起始金额、每期投入、频率和年数填上，再写一个你假设的年化收益率。页面按固定复利算出期末大概有多少，并画出这条路径。收益率是你给的假设，不是市场预测。</p>
+    </header>
+
+    <main>
+      <form id="calc-form" class="panel inputs" novalidate autocomplete="off">
+        <h2 data-i18n="inputsTitle">假设</h2>
+
+        <div class="field">
+          <span id="currency-label" data-i18n="currency">币种</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="currency-label">
+            <label><input type="radio" name="currency" value="CNY" checked><span data-i18n="cny">人民币</span></label>
+            <label><input type="radio" name="currency" value="USD"><span data-i18n="usd">美元</span></label>
+          </div>
+          <p class="hint" data-i18n="currencyHint">只改符号，不换算汇率，也不取行情。</p>
+        </div>
+
+        <div class="field">
+          <label for="lump" data-i18n="lump">起始金额</label>
+          <input id="lump" name="lump" type="text" inputmode="decimal" value="10000" autocomplete="off" spellcheck="false">
+          <p class="hint" data-i18n="lumpHint">可选。今天先放进去的一笔，填 0 也行。</p>
+        </div>
+
+        <div class="field">
+          <label for="contribution" data-i18n="contribution">每期投入</label>
+          <input id="contribution" name="contribution" type="text" inputmode="decimal" value="2000" autocomplete="off" spellcheck="false">
+          <p class="hint" data-i18n="contributionHint">每个周期结束时加进去的金额。</p>
+        </div>
+
+        <div class="field">
+          <span id="frequency-label" data-i18n="frequency">投入频率</span>
+          <div class="segmented wrap" role="radiogroup" aria-labelledby="frequency-label">
+            <label><input type="radio" name="frequency" value="weekly"><span data-i18n="weekly">每周</span></label>
+            <label><input type="radio" name="frequency" value="monthly" checked><span data-i18n="monthly">每月</span></label>
+            <label><input type="radio" name="frequency" value="quarterly"><span data-i18n="quarterly">每季度</span></label>
+            <label><input type="radio" name="frequency" value="yearly"><span data-i18n="yearly">每年</span></label>
+          </div>
+          <p class="hint" id="frequency-hint"></p>
+        </div>
+
+        <div class="field">
+          <label for="years" data-i18n="years">坚持年数</label>
+          <input id="years" name="years" type="text" inputmode="numeric" value="30" autocomplete="off" spellcheck="false">
+          <p class="hint" data-i18n="yearsHint">1 到 60 的整数。</p>
+        </div>
+
+        <div class="field">
+          <label for="rate" data-i18n="returnLabel">预期年化收益率</label>
+          <div class="affix">
+            <input id="rate" name="rate" type="text" inputmode="decimal" value="8" autocomplete="off" spellcheck="false">
+            <span aria-hidden="true">%</span>
+          </div>
+          <p class="hint" data-i18n="returnHint">填百分数。8 表示一年 8%。可以填负数，范围 -99 到 100。</p>
+        </div>
+
+        <div class="field">
+          <label for="inflation" data-i18n="inflation">通胀（可选）</label>
+          <div class="affix">
+            <input id="inflation" name="inflation" type="text" inputmode="decimal" value="2" autocomplete="off" spellcheck="false">
+            <span aria-hidden="true">%</span>
+          </div>
+          <p class="hint" data-i18n="inflationHint">把期末金额折成今天的购买力。填 0 表示不折。每期投入不会逐年增加。范围 0 到 20。</p>
+        </div>
+
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <p id="example-flag" class="hint example-flag"></p>
+        <button type="button" id="reset" class="ghost" data-i18n="reset">恢复示例</button>
+      </form>
+
+      <section id="results" class="panel results">
+        <h2 data-i18n="results">估算结果</h2>
+
+        <div class="stats" aria-live="polite">
+          <article class="stat primary">
+            <p class="label" data-i18n="futureLabel">预计期末价值</p>
+            <p class="value" id="future-value">—</p>
+          </article>
+          <article class="stat">
+            <p class="label" data-i18n="contributedLabel">累计投入</p>
+            <p class="value" id="contributed-value">—</p>
+          </article>
+          <article class="stat">
+            <p class="label" data-i18n="growthLabel">增值</p>
+            <p class="value" id="growth-value">—</p>
+          </article>
+          <article class="stat wide" id="real-stat">
+            <p class="label" data-i18n="realLabel">按今天的购买力</p>
+            <p class="value" id="real-value">—</p>
+            <p class="hint" data-i18n="realHint">用你填的通胀，把期末价值折回今天。</p>
+          </article>
+        </div>
+
+        <div class="mix" id="mix">
+          <div class="mix-bar" id="mix-bar" role="img"></div>
+          <p id="mix-label"></p>
+        </div>
+
+        <p class="disclaimer" data-i18n="disclaimer">这是假设计算，不是投资建议，也不承诺收益。市场会上下波动，真实结果不会是一条平滑的曲线。</p>
+
+        <div class="chart-block">
+          <div class="chart-head">
+            <h3 data-i18n="chartTitle">逐年路径</h3>
+            <ul class="legend">
+              <li><i class="swatch value"></i><span data-i18n="legendValue">账户价值</span></li>
+              <li><i class="swatch contrib"></i><span data-i18n="legendContrib">累计投入</span></li>
+              <li id="legend-real"><i class="swatch real"></i><span data-i18n="legendReal">购买力</span></li>
+            </ul>
+          </div>
+          <p class="hint" data-i18n="chartHint">两条线之间的空隙是增值。在图上移动，可以看某一年的数字。下面的表是同一笔账。</p>
+          <div class="chart-wrap" id="chart-wrap">
+            <svg id="chart" role="img"></svg>
+            <div id="tip" class="tip" hidden></div>
+          </div>
+          <p id="chart-summary" class="sr-only"></p>
+        </div>
+
+        <details id="how">
+          <summary data-i18n="how">这次计算用了什么</summary>
+          <div id="how-body"></div>
+        </details>
+
+        <div class="table-block">
+          <h3 data-i18n="tableTitle">逐年数字</h3>
+          <div class="table-wrap">
+            <table id="table">
+              <caption id="table-caption" class="sr-only"></caption>
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p data-i18n="footerName">定投30年</p>
+      <p data-i18n="footerNote">计算在你的浏览器里完成，填的数字不会上传。</p>
+    </footer>
+  </div>
+  <noscript>
+    <p class="noscript">这个计算器需要在浏览器里运行 JavaScript。它不会联网。</p>
+  </noscript>
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
