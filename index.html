@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>定投计算器</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>定投计算器</h1>
+    <p class="note">按你填的固定收益率估算。这是假设计算，不是投资建议，也不承诺收益。</p>
+    <form id="form" autocomplete="off">
+      <label>起始金额（可选）<input id="lump" value="10000" inputmode="decimal"></label>
+      <label>每期投入<input id="contribution" value="2000" inputmode="decimal"></label>
+      <label>频率
+        <select id="frequency">
+          <option value="monthly" selected>每月</option>
+          <option value="weekly">每周</option>
+        </select>
+      </label>
+      <label>年数<input id="years" value="30" inputmode="numeric"></label>
+      <label>年化收益率（%）<input id="rate" value="8" inputmode="decimal"></label>
+      <p id="error" hidden></p>
+    </form>
+    <dl>
+      <div><dt>累计投入</dt><dd id="contributed">—</dd></div>
+      <div><dt>预计期末价值</dt><dd id="future">—</dd></div>
+      <div><dt>增值</dt><dd id="growth">—</dd></div>
+    </dl>
+    <table>
+      <caption>逐年</caption>
+      <thead>
+        <tr><th>年份</th><th>累计投入</th><th>期末价值</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

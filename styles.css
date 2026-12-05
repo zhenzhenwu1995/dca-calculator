@@ -1,0 +1,75 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 16px/1.5 "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  color: #1c1915;
+  background: #f6f3ee;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+h1 { font-size: 28px; margin: 0 0 8px; }
+
+.note { margin: 0 0 20px; color: #5c534a; }
+
+label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+input, select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  height: 40px;
+  padding: 0 10px;
+  font: inherit;
+  border: 1px solid #d9d0c3;
+  border-radius: 8px;
+  background: #fff;
+}
+
+dl {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+dt { color: #5c534a; }
+dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+#error { color: #7d2f27; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+caption { text-align: left; font-weight: 650; margin-bottom: 6px; }
+
+th, td {
+  padding: 8px 10px;
+  text-align: right;
+  border-bottom: 1px solid #efe6da;
+}
+
+th:first-child, td:first-child { text-align: left; }
+
+#error[hidden] { display: none; }
